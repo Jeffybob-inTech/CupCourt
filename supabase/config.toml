@@ -1,0 +1,5 @@
+project_id = "cup-court"
+
+[functions.cup-court]
+verify_jwt = false
+import_map = "./functions/cup-court/deno.json"
