@@ -1,10 +1,12 @@
 import { z } from 'zod';
-import { cardSchema, submissionSchema } from '../../supabase/functions/_shared/card-schema.ts';
+import { cardSchema } from '../../supabase/functions/_shared/card-schema.ts';
 import type { GuestDraft } from '../../supabase/functions/_shared/card-schema.ts';
 import { packSchema } from '../game/types.ts';
 import type { Pack } from '../game/types.ts';
-import { roomSchema } from './indexedDb.ts';
-import type { GuestRoom } from './indexedDb.ts';
+import {
+  guestSubmissionSchema, hostRoomSchema, playerRoomSchema, roomRosterSchema,
+} from '../../supabase/functions/_shared/room-schema.ts';
+import type { GuestRoom } from '../../supabase/functions/_shared/room-schema.ts';
 
 const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -42,34 +44,49 @@ export async function fetchCatalog(signal: AbortSignal): Promise<Pack[]> {
   return packs;
 }
 
-const submission = z.strictObject({
-  id: z.uuid(), draft: submissionSchema,
-  status: z.enum(['pending', 'approved', 'rejected']), createdAt: z.string(),
-});
-export type GuestSubmission = z.infer<typeof submission>;
+const ok = z.object({ ok: z.literal(true) });
 
-async function request<T>(body: unknown, schema: z.ZodType<T>, token?: string) {
-  if (!guestRoomsConfigured || !url || !publishableKey) throw new Error('Guest submissions need a configured Supabase project.');
+export class RoomRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = 'RoomRequestError';
+  }
+}
+
+async function request<T>(body: unknown, schema: z.ZodType<T>, credentials: Record<string, string> = {}) {
+  if (!guestRoomsConfigured || !url || !publishableKey) throw new Error('Room invites need a configured Supabase project.');
   let response: Response;
   try {
     response = await fetch(`${url}/functions/v1/cup-court`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: publishableKey, ...(token ? { 'x-host-token': token } : {}) },
+      headers: { 'Content-Type': 'application/json', apikey: publishableKey, ...credentials },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(12_000),
     });
   } catch {
-    throw new Error('The guest server is unreachable. Check your connection and retry.');
+    throw new Error('The room server is unreachable. Check your connection and retry.');
   }
   const payload = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'The guest server could not complete this request.');
+  if (!response.ok) throw new RoomRequestError(
+    typeof payload?.error === 'string' ? payload.error : 'The room server could not complete this request.', response.status,
+  );
   return schema.parse(payload);
 }
-export const createGuestRoom = () => request({ operation: 'create' }, roomSchema);
-export const listGuestCards = (room: GuestRoom) => request({ operation: 'list', code: room.code }, z.array(submission), room.token);
+
+const host = (room: GuestRoom) => ({ 'x-host-token': room.token });
+const player = (token: string) => ({ 'x-player-token': token });
+
+export const createGuestRoom = () => request({ operation: 'create', joinRequired: true }, hostRoomSchema);
+export const guestRoomRoster = (room: GuestRoom) => request({ operation: 'room_state', code: room.code }, roomRosterSchema, host(room));
 export const moderateGuestCard = (room: GuestRoom, id: string, status: 'approved' | 'rejected') =>
-  request({ operation: 'review', code: room.code, id, status }, submission, room.token);
-export const closeGuestRoom = (room: GuestRoom) => request({ operation: 'close', code: room.code }, z.object({ ok: z.literal(true) }), room.token);
+  request({ operation: 'review', code: room.code, id, status }, guestSubmissionSchema, host(room));
+export const closeGuestRoom = (room: GuestRoom) => request({ operation: 'close', code: room.code }, ok, host(room));
 export const guestRoomStatus = (code: string) => request({ operation: 'status', code }, z.object({ open: z.boolean() }));
-export const submitGuestCard = (code: string, draft: GuestDraft, trap: string, requestId: string) =>
-  request({ operation: 'submit', code, draft, trap, requestId }, z.object({ ok: z.literal(true) }));
+export const joinGuestRoom = (code: string, name: string, token: string) =>
+  request({ operation: 'join', code, name }, playerRoomSchema, player(token));
+export const guestPlayerState = (code: string, token: string) =>
+  request({ operation: 'player_state', code }, playerRoomSchema, player(token));
+export const leaveGuestRoom = (code: string, token: string) =>
+  request({ operation: 'leave', code }, ok, player(token));
+export const submitGuestCard = (code: string, draft: GuestDraft, trap: string, requestId: string, token: string) =>
+  request({ operation: 'submit', code, draft, trap, requestId }, ok.extend({ prompt: guestSubmissionSchema }), player(token));

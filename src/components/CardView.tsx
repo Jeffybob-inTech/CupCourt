@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Crown, Gamepad2, Handshake, UserRound, UsersRound } from 'lucide-react';
+import chosenOneArtwork from '../assets/cards/chosen-one.webp';
+import motivationalSpeakerArtwork from '../assets/cards/motivational-speaker.webp';
 import { presentCard } from '../game/cardPresentation.ts';
 import { familyName } from '../game/types.ts';
-import type { ActiveCard, Choice, CupCourtSession, Family } from '../game/types.ts';
+import type { ActiveCard, Choice, CupCourtSession } from '../game/types.ts';
 import { AudioComparison } from './AudioComparison.tsx';
 import { AudioRecorder } from './AudioRecorder.tsx';
 
 export const familyIcons = { court: Crown, personal: UserRound, group: UsersRound, team: Handshake, mini_game: Gamepad2 };
-export const familyColors: Record<Family, string> = {
-  court: '#FF3FAD', personal: '#38A8FF', group: '#29D996', team: '#F5B942', mini_game: '#FF646D',
-};
+const cardArtwork = new Map([
+  ['chosen-one', chosenOneArtwork],
+  ['motivational-speaker', motivationalSpeakerArtwork],
+]);
 
 function Timer({ deadline }: { deadline: number }) {
   const getSeconds = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -38,6 +41,7 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
   const { template, stageIndex, runtime } = card;
   const presentation = presentCard(card);
   const Icon = familyIcons[template.family];
+  const artwork = cardArtwork.get(template.slug);
   const showPass = template.interactionType !== 'simple' && !['resolved', 'canceled'].includes(card.status);
   const hasReturn = template.interactionType === 'escalation' && (runtime.level ?? 1) < template.config.levels.length;
   const hasRedirect = template.interactionType === 'nomination_reveal' && template.config.redirect && stageIndex === 1 && !runtime.redirected;
@@ -49,15 +53,16 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
     onAction('tap');
   }
   return (
-    <article className={`playing-card ${presentation.reveal ? 'is-reveal' : ''}`} aria-labelledby={`${id}-title`}>
+    <article className={`playing-card${presentation.reveal ? ' is-reveal' : ''}${artwork ? ' has-artwork' : ''}`} aria-labelledby={`${id}-title`}>
       <div className="card-scroll" ref={scroller}>
         <div className="card-inner">
           {presentation.hint && <button className="card-hit" aria-label={presentation.hint}
             aria-describedby={`${id}-title ${id}-text`} disabled={busy} onClick={press} />}
-          <Icon className="card-watermark" aria-hidden="true" strokeWidth={1} />
+          {artwork ? <img className="card-artwork" src={artwork} alt="" aria-hidden="true" draggable={false} />
+            : <Icon className="card-watermark" aria-hidden="true" strokeWidth={1.25} />}
           <div className="card-emblem" aria-hidden="true">
             <span className="emblem-rays left"><i /><i /><i /></span>
-            <Icon className="emblem-icon" strokeWidth={1.8} />
+            <Icon className="emblem-icon" strokeWidth={2.15} fill={template.family === 'personal' ? 'currentColor' : 'none'} />
             <span className="emblem-rays right"><i /><i /><i /></span>
           </div>
           <span className="family-label">{familyName(template.family)}</span>
@@ -98,7 +103,7 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
           <div className="card-footer">
             {presentation.hint && <div className="card-hint" aria-hidden="true">
               <span className="hint-ticks"><i /><i /><i /></span>
-              <span>{presentation.hint}</span>
+              <span className="card-hint-label">{presentation.hint}</span>
               <ChevronRight size={26} strokeWidth={2.6} />
               <span className="hint-ticks right"><i /><i /><i /></span>
             </div>}

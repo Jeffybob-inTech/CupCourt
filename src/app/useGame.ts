@@ -168,7 +168,11 @@ export function useGame() {
     return ok;
   }
 
-  async function addCards(cards: CardDefinition[]) {
+  async function addCards(cards: CardDefinition[], sessionId?: string) {
+    if (sessionId) return exclusive(async () => {
+      if (latest.current?.state.id !== sessionId) throw new Error('This room belongs to an earlier game.');
+      await apply({ type: 'add_cards', cards, now: Date.now() });
+    });
     if (playing) return dispatch({ type: 'add_cards', cards });
     const next = [...localCards, ...cards].slice(0, 120);
     saveDraftCards(next);

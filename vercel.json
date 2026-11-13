@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "rewrites": [{ "source": "/submit/:code", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/join/:code", "destination": "/index.html" },
+    { "source": "/submit/:code", "destination": "/index.html" }
+  ],
   "headers": [{ "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
 }

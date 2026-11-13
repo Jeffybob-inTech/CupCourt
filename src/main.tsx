@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource/barlow-condensed/latin-900.css';
+import '@fontsource/sedgwick-ave/latin-400.css';
 import './styles/theme.css';
 import { App } from './app/App.tsx';
 

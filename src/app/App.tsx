@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
-  ArrowRight, BookOpen, ChevronDown, ChevronRight, CircleHelp, ClipboardList, Crown,
-  History, Layers3, Menu, Plus, RotateCcw, Settings2, Sparkles, Undo2, Zap,
+  ArrowRight, BookOpen, ChevronDown, ChevronRight, CircleHelp, Crown,
+  History, Layers3, Menu, Plus, RotateCcw, Settings2, Sparkles, Undo2, UsersRound, Zap,
 } from 'lucide-react';
-import { CardView, familyColors, familyIcons } from '../components/CardView.tsx';
+import { CardView, familyIcons } from '../components/CardView.tsx';
 import { CardCreator } from '../components/CardCreator.tsx';
-import { GuestPanel, GuestSubmissionPage } from '../components/GuestSubmission.tsx';
+import { HostRoom } from '../components/HostRoom.tsx';
+import { PlayerRoom } from '../components/PlayerRoom.tsx';
 import { Overlay } from '../components/Overlay.tsx';
 import { families, familyName, intensities } from '../game/types.ts';
 import type { ActiveEffect, CupCourtSession, GameSettings } from '../game/types.ts';
-import { readGuestRoom, saveGuestRoom } from '../lib/indexedDb.ts';
+import { closeRetiredRooms, markGuestRoomRetired } from '../lib/roomStorage.ts';
 import { closeGuestRoom } from '../lib/supabase.ts';
 import { useGame } from './useGame.ts';
 
 const panels = {
-  menu: 'Game Menu', create: 'Create a Card', guests: 'Guest Submissions', packs: 'Change Pack',
+  menu: 'Game Menu', create: 'Create a Card', guests: 'Invite Players', packs: 'Change Pack',
   settings: 'Challenge Settings', rules: 'Active Challenges', history: 'Card History',
   session: 'Session', restart: 'Restart Game', 'new-game': 'New Game', help: 'How to Play', customize: 'Customize Deck',
 };
@@ -75,7 +76,6 @@ function GameApp() {
   const [online, setOnline] = useState(navigator.onLine);
   const effectivePack = game.packs.find(pack => pack.id === settings.packId);
   const newestRule = active?.activeEffects.at(-1);
-  const theme = card ? familyColors[card.template.family] : familyColors.court;
 
   useEffect(() => {
     const change = () => setOnline(navigator.onLine);
@@ -83,6 +83,10 @@ function GameApp() {
     window.addEventListener('offline', change);
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change); };
   }, []);
+
+  useEffect(() => {
+    if (online) void closeRetiredRooms(closeGuestRoom);
+  }, [online, state?.id]);
 
   useEffect(() => {
     const current = game.saved ? `${game.saved.state.id}:${game.saved.revision}` : null;
@@ -106,23 +110,15 @@ function GameApp() {
     debounce.current = now + 240;
     void game.dispatch({ type: action });
   }
-  async function start(replace: boolean) {
-    const oldId = state?.id;
+  async function start() {
     if (await game.start()) {
-      if (replace && oldId) retireRoom(oldId);
+      if (state) markGuestRoomRetired(state.id);
       close();
-    }
-  }
-  function retireRoom(id: string) {
-    const room = readGuestRoom(id);
-    if (room) {
-      saveGuestRoom(id, null);
-      void closeGuestRoom(room).catch(() => undefined);
     }
   }
   async function restart() {
     if (await game.restart()) {
-      if (state) retireRoom(state.id);
+      if (state) markGuestRoomRetired(state.id);
       close();
     }
   }
@@ -142,7 +138,7 @@ function GameApp() {
   let contents: ReactNode;
   if (panel === 'menu') contents = <div className="menu-list">
     <MenuRow icon={<Plus size={20} />} onClick={() => open('create', 'menu')}>Create a Card</MenuRow>
-    <MenuRow icon={<ClipboardList size={20} />} onClick={() => open('guests', 'menu')}>Guest Submissions</MenuRow>
+    <MenuRow icon={<UsersRound size={20} />} onClick={() => open('guests', 'menu')}>Invite Players</MenuRow>
     <MenuRow icon={<Layers3 size={20} />} onClick={() => open('packs', 'menu')}>Change Pack</MenuRow>
     <MenuRow icon={<Settings2 size={20} />} onClick={() => open('settings', 'menu')}>Challenge Settings</MenuRow>
     <MenuRow icon={<Zap size={20} />} onClick={() => open('rules', 'menu')}>Active Challenges{active?.activeEffects.length ? ` · ${active.activeEffects.length}` : ''}</MenuRow>
@@ -164,10 +160,8 @@ function GameApp() {
     else if (ok) close();
     return ok;
   }} />;
-  if (panel === 'guests' && active) contents = <>
-    {!online && <p className="panel-copy" role="status">You’re offline. Reconnect to use guest submissions.</p>}
-    <GuestPanel key={active.id} sessionId={active.id} cards={active.customCards} onAdd={game.addCards} />
-  </>;
+  if (panel === 'guests' && active) contents = <HostRoom key={active.id} sessionId={active.id}
+    online={online} cards={active.customCards} onAdd={cards => game.addCards(cards, active.id)} />;
   if (panel === 'settings') contents = <div className="form-stack">
     <label>Intensity<select value={settings.intensity} disabled={game.busy} onChange={event => change({ intensity: event.target.value as GameSettings['intensity'] })}>
       {intensities.map(item => <option key={item} value={item}>{item[0].toUpperCase() + item.slice(1)}</option>)}
@@ -221,10 +215,10 @@ function GameApp() {
     <p>Consequences are optional. The circle can always pick a nonalcoholic alternative, or move on without a consequence.</p>
   </div>;
   if (panel === 'restart' || panel === 'new-game') contents = <div className="form-stack">
-    <p className="panel-copy">This clears the saved game, session cards, and recordings on this phone.</p>
+    <p className="panel-copy">This clears the saved game and recordings on this phone and closes its room when online.</p>
     <div className="form-actions">
       <button className="secondary-button" disabled={game.busy} onClick={close}>Keep game</button>
-      <button className="primary-button" disabled={game.busy} onClick={() => void (panel === 'restart' ? restart() : start(true))}>
+      <button className="primary-button" disabled={game.busy} onClick={() => void (panel === 'restart' ? restart() : start())}>
         {panel === 'restart' ? 'Clear game' : 'Start new game'}
       </button>
     </div>
@@ -232,7 +226,7 @@ function GameApp() {
 
   return <>
     {active ? (
-      <main className="game-screen" style={{ '--accent': theme } as CSSProperties}>
+      <main className={`game-screen family-${card?.template.family ?? 'court'}`}>
         <header className="game-header">
           <button className="icon-button game-menu" aria-label="Open game menu" onClick={() => open('menu')}><Menu size={24} strokeWidth={2.1} /></button>
           <RoundProgress state={active} />
@@ -265,7 +259,7 @@ function GameApp() {
       </main>
     ) : (
       <main className="opening-screen">
-        <div className="opening-aura" aria-hidden="true" />
+        <div className="opening-texture" aria-hidden="true" />
         <div className="opening-content">
           <div className="wordmark"><span />UNFILTERED<span /></div>
           <Cover />
@@ -277,7 +271,7 @@ function GameApp() {
             {game.loading ? <button className="primary-button opening-cta" disabled>Loading deck…</button> : game.saved ? <>
               <button className="primary-button opening-cta" disabled={game.busy} onClick={() => void game.resume()}>Resume Game <ArrowRight size={21} /></button>
               <button className="secondary-button opening-cta" disabled={game.busy} onClick={() => open('new-game')}>New Game</button>
-            </> : <button className="primary-button opening-cta" disabled={game.busy} onClick={() => void start(false)}>Start Playing <ArrowRight size={21} /></button>}
+            </> : <button className="primary-button opening-cta" disabled={game.busy} onClick={() => void start()}>Start Playing <ArrowRight size={21} /></button>}
             <div className="opening-links">
               <button className="text-button" onClick={() => open('customize')}><Layers3 size={17} /> Customize Deck</button>
               <span aria-hidden="true" />
@@ -295,6 +289,6 @@ function GameApp() {
 }
 
 export function App() {
-  const path = window.location.pathname.match(/^\/submit\/([^/]+)\/?$/);
-  return path ? <GuestSubmissionPage code={path[1]} /> : <GameApp />;
+  const path = window.location.pathname.match(/^\/(?:join|submit)\/([^/]+)\/?$/);
+  return path ? <PlayerRoom key={path[1]} code={path[1]} /> : <GameApp />;
 }

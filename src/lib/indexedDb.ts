@@ -161,28 +161,3 @@ export function saveDraftCards(cards: CardDefinition[]) {
     // The cards remain available in this tab.
   }
 }
-
-export const roomSchema = z.strictObject({
-  code: z.string().regex(/^[a-f0-9]{20}$/),
-  token: z.string().regex(/^[a-f0-9]{64}$/),
-  expiresAt: z.string(),
-});
-export type GuestRoom = z.infer<typeof roomSchema>;
-export function readGuestRoom(sessionId: string) {
-  try {
-    const data = roomSchema.safeParse(JSON.parse(localStorage.getItem(`cup-court:host:${sessionId}`) ?? 'null'));
-    if (data.success && Date.parse(data.data.expiresAt) > Date.now()) return data.data;
-  } catch {
-    // The active session can play even when the host credential is unavailable.
-  }
-  return null;
-}
-export function saveGuestRoom(sessionId: string, room: GuestRoom | null) {
-  try {
-    const key = `cup-court:host:${sessionId}`;
-    if (room) localStorage.setItem(key, JSON.stringify(room));
-    else localStorage.removeItem(key);
-  } catch {
-    // A host can still moderate while the panel stays open.
-  }
-}

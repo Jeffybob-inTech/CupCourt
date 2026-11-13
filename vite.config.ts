@@ -41,8 +41,8 @@ export default defineConfig(({ mode }) => {
           start_url: '/',
           scope: '/',
           display: 'standalone',
-          background_color: '#100b18',
-          theme_color: '#100b18',
+          background_color: '#15112b',
+          theme_color: '#15112b',
           icons: [
             { src: '/cup-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: '/cup-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
