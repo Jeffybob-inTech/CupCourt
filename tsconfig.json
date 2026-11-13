@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["vite/client", "vite-plugin-pwa/client", "node"],
+    "types": ["vite/client", "vite-plugin-pwa/client", "node", "react", "react-dom"],
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts", "playwright.config.ts", "supabase/functions/_shared"]

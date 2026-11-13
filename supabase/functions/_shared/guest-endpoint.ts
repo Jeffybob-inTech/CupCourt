@@ -67,7 +67,8 @@ export function makeGuestEndpoint({ rpc, pepper, origins }: Dependencies) {
     const origin = request.headers.get('origin');
     const allowedOrigin = !origin || !origins.length || origins.includes(origin);
     const headers: Record<string, string> = {
-      'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info, x-host-token',
+      'Access-Control-Allow-Headers':
+        'content-type, apikey, authorization, x-client-info, x-host-token, x-player-token',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
