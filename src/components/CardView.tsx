@@ -54,7 +54,7 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
     onAction('tap');
   }
   return (
-    <article className={`playing-card${presentation.reveal ? ' is-reveal' : ''}`} aria-labelledby={`${id}-title`}>
+    <article className={`playing-card family-${template.family}${presentation.reveal ? ' is-reveal' : ''}`} aria-labelledby={`${id}-title`}>
       <div className="card-scroll" ref={scroller}>
         <div className="card-inner">
           {presentation.hint && <button className="card-hit" aria-label={presentation.hint}

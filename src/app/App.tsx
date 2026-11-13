@@ -5,6 +5,7 @@ import {
   History, Layers3, Menu, Plus, RotateCcw, Settings2, Sparkles, Undo2, UsersRound, Zap,
 } from 'lucide-react';
 import { CardView, familyIcons } from '../components/CardView.tsx';
+import { CardStack } from '../components/CardStack.tsx';
 import { CardCreator } from '../components/CardCreator.tsx';
 import { HostRoom } from '../components/HostRoom.tsx';
 import { PlayerRoom } from '../components/PlayerRoom.tsx';
@@ -236,15 +237,17 @@ function GameApp() {
           <span className="pill-icon"><Zap size={17} fill="currentColor" /></span><span className="pill-rule">{newestRule.text}</span>
           {active.activeEffects.length > 1 && <span className="pill-count">+{active.activeEffects.length - 1}</span>}<ChevronDown size={19} />
         </button>}
-        {card ? <CardView card={card} session={active} busy={game.busy}
-          onAction={tap} onChoose={choice => { void game.dispatch({ type: 'choose', choice }); }}
-          onRecord={game.storeRecording} onMissing={mediaId => { void game.dispatch({ type: 'media_missing', mediaId }); }} />
-          : <div className="playing-card empty-card">
-            <Crown size={53} strokeWidth={1.5} /><h1>No eligible cards</h1>
-            <p>Try a different pack or turn on another card family.</p>
-            <button className="secondary-button" onClick={() => open('settings')}>Challenge settings</button>
-            <button className="text-button" onClick={() => open('packs')}>Change pack</button>
-          </div>}
+        <CardStack draws={active.totalDraws}>
+          {card ? <CardView card={card} session={active} busy={game.busy}
+            onAction={tap} onChoose={choice => { void game.dispatch({ type: 'choose', choice }); }}
+            onRecord={game.storeRecording} onMissing={mediaId => { void game.dispatch({ type: 'media_missing', mediaId }); }} />
+            : <div className="playing-card empty-card">
+              <Crown size={53} strokeWidth={1.5} /><h1>No eligible cards</h1>
+              <p>Try a different pack or turn on another card family.</p>
+              <button className="secondary-button" onClick={() => open('settings')}>Challenge settings</button>
+              <button className="text-button" onClick={() => open('packs')}>Change pack</button>
+            </div>}
+        </CardStack>
         <footer className="game-footer">
           <button className="loop-button" disabled={game.busy || active.drawsThisRound === 0}
             onClick={() => {

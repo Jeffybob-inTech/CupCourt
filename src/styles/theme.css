@@ -34,6 +34,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 h1, h2, h3, p { margin: 0; }
 #root { min-height: 100dvh; }
+#root:has(.game-screen) { overflow-x: clip; }
 
 .family-personal { --family: #79b9f3; --paint: #bf4c92; }
 .family-group { --family: #6dcea5; --paint: #59ad96; }
@@ -148,7 +149,11 @@ h1, h2, h3, p { margin: 0; }
 .pill-count { padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 17px; color: var(--paper); font-size: .8rem; font-weight: 750; }
 .active-pill > svg { flex-shrink: 0; }
 
-.playing-card {
+.card-stack { position: relative; display: flex; flex: 1 1 auto; min-height: 0; isolation: isolate; }
+.card-discard { position: absolute; inset-inline: 0; top: 0; display: flex; z-index: 1; pointer-events: none; }
+.card-discard .card-copy { animation: none; }
+
+:is(.playing-card, .discarded-card) {
   position: relative;
   display: flex;
   flex: 1 1 auto;
@@ -163,7 +168,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .playing-card:has(.card-hit:active) { transform: scale(.991); }
 .playing-card:has(.card-hit:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
-.playing-card.is-reveal { border-color: var(--family); }
+:is(.playing-card, .discarded-card).is-reveal { border-color: var(--family); }
 .card-scroll {
   position: relative;
   width: 100%;
@@ -183,7 +188,7 @@ h1, h2, h3, p { margin: 0; }
   padding: clamp(23px, 5.35dvh, 54px) clamp(13px, 4.35cqw, 23px) clamp(23px, 6.2dvh, 59px);
   text-align: center;
 }
-.card-artwork {
+:is(.card-artwork, .discarded-artwork) {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -193,7 +198,7 @@ h1, h2, h3, p { margin: 0; }
   pointer-events: none;
   user-select: none;
 }
-.card-inner:has(.card-controls, .private-options) .card-artwork { filter: brightness(.64); }
+.card-inner:has(.card-controls, .private-options) :is(.card-artwork, .discarded-artwork) { filter: brightness(.64); }
 .card-hit {
   position: absolute;
   z-index: 4;
@@ -689,15 +694,15 @@ h1, h2, h3, p { margin: 0; }
   .emblem-icon { width: clamp(30px, 7dvh, 45px); }
 }
 @media (max-height: 620px) {
-  .playing-card { background: var(--card-stock) var(--stock) center / 100% 100% no-repeat; }
-  .card-artwork {
+  :is(.playing-card, .discarded-card) { background: var(--card-stock) var(--stock) center / 100% 100% no-repeat; }
+  :is(.card-artwork, .discarded-artwork) {
     inset: auto 0 0;
     height: 81%;
     mask-image: linear-gradient(transparent, black 30%);
   }
 }
 @media (max-height: 470px) {
-  .card-artwork { opacity: .43; }
+  :is(.card-artwork, .discarded-artwork) { opacity: .43; }
 }
 @media (max-width: 345px) {
   .game-screen { gap: 8px; }
