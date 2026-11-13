@@ -34,7 +34,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 h1, h2, h3, p { margin: 0; }
 #root { min-height: 100dvh; }
-#root:has(.game-screen) { overflow-x: clip; }
 
 .family-personal { --family: #79b9f3; --paint: #bf4c92; }
 .family-group { --family: #6dcea5; --paint: #59ad96; }
@@ -52,6 +51,7 @@ h1, h2, h3, p { margin: 0; }
   margin-inline: auto;
   padding: max(13px, env(safe-area-inset-top)) max(clamp(9px, 2.5vw, 13px), env(safe-area-inset-right))
     max(11px, env(safe-area-inset-bottom)) max(clamp(9px, 2.5vw, 13px), env(safe-area-inset-left));
+  overflow-x: clip;
   isolation: isolate;
 }
 .game-screen::before {
@@ -66,6 +66,8 @@ h1, h2, h3, p { margin: 0; }
   pointer-events: none;
 }
 .game-header {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: clamp(10px, 2.8vw, 15px);
@@ -130,6 +132,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .round-badge strong { color: var(--family); font-size: 1.04rem; line-height: 1; }
 .active-pill {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -151,7 +155,6 @@ h1, h2, h3, p { margin: 0; }
 
 .card-stack { position: relative; display: flex; flex: 1 1 auto; min-height: 0; isolation: isolate; }
 .card-discard { position: absolute; inset-inline: 0; top: 0; display: flex; z-index: 1; pointer-events: none; }
-.card-discard .card-copy { animation: none; }
 
 :is(.playing-card, .discarded-card) {
   position: relative;
@@ -164,9 +167,7 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
-  transition: transform 150ms ease, border-color 200ms ease;
 }
-.playing-card:has(.card-hit:active) { transform: scale(.991); }
 .playing-card:has(.card-hit:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
 :is(.playing-card, .discarded-card).is-reveal { border-color: var(--family); }
 .card-scroll {
@@ -266,7 +267,6 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   width: 100%;
   margin-top: clamp(15px, 2.4dvh, 25px);
-  animation: card-in 190ms ease both;
 }
 .card-copy h1, .empty-card h1 {
   max-width: 100%;
@@ -375,7 +375,7 @@ h1, h2, h3, p { margin: 0; }
 .private-options strong { color: var(--family); }
 .duel-timer { margin-top: 12px; color: var(--family); font-size: 2rem; font-weight: 820; font-variant-numeric: tabular-nums; }
 
-.game-footer { display: flex; justify-content: center; align-items: center; flex-shrink: 0; min-height: 46px; }
+.game-footer { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; flex-shrink: 0; min-height: 46px; }
 .loop-button {
   display: inline-flex;
   gap: 9px;
@@ -694,7 +694,10 @@ h1, h2, h3, p { margin: 0; }
   .emblem-icon { width: clamp(30px, 7dvh, 45px); }
 }
 @media (max-height: 620px) {
-  :is(.playing-card, .discarded-card) { background: var(--card-stock) var(--stock) center / 100% 100% no-repeat; }
+  :is(.playing-card, .discarded-card) {
+    background: color-mix(in srgb, var(--family) 12%, var(--back)) var(--stock) center / 100% 100% no-repeat;
+    background-blend-mode: luminosity;
+  }
   :is(.card-artwork, .discarded-artwork) {
     inset: auto 0 0;
     height: 81%;
@@ -708,10 +711,6 @@ h1, h2, h3, p { margin: 0; }
   .game-screen { gap: 8px; }
   .round-progress { gap: 5px; }
   .opening-title h1 { font-size: clamp(3.58rem, 16vw, 4.5rem); }
-}
-@keyframes card-in {
-  from { opacity: .62; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes panel-in {
   from { opacity: .6; transform: translateY(12px); }

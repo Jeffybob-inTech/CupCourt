@@ -237,7 +237,7 @@ function GameApp() {
           <span className="pill-icon"><Zap size={17} fill="currentColor" /></span><span className="pill-rule">{newestRule.text}</span>
           {active.activeEffects.length > 1 && <span className="pill-count">+{active.activeEffects.length - 1}</span>}<ChevronDown size={19} />
         </button>}
-        <CardStack draws={active.totalDraws}>
+        <CardStack cardId={card?.instanceId} drawSerial={active.deckState.serial}>
           {card ? <CardView card={card} session={active} busy={game.busy}
             onAction={tap} onChoose={choice => { void game.dispatch({ type: 'choose', choice }); }}
             onRecord={game.storeRecording} onMissing={mediaId => { void game.dispatch({ type: 'media_missing', mediaId }); }} />

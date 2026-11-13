@@ -1,19 +1,24 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Crown, Gamepad2, Handshake, UserRound, UsersRound } from 'lucide-react';
-import chosenOneArtwork from '../assets/cards/chosen-one.webp';
-import motivationalSpeakerArtwork from '../assets/cards/motivational-speaker.webp';
-import paintedWaterfrontArtwork from '../assets/cards/painted-waterfront.webp';
+import courtArtwork from '../assets/cards/family-court.webp';
+import groupArtwork from '../assets/cards/family-group.webp';
+import miniGameArtwork from '../assets/cards/family-mini-game.webp';
+import personalArtwork from '../assets/cards/family-personal.webp';
+import teamArtwork from '../assets/cards/family-team.webp';
 import { presentCard } from '../game/cardPresentation.ts';
 import { familyName } from '../game/types.ts';
-import type { ActiveCard, Choice, CupCourtSession } from '../game/types.ts';
+import type { ActiveCard, Choice, CupCourtSession, Family } from '../game/types.ts';
 import { AudioComparison } from './AudioComparison.tsx';
 import { AudioRecorder } from './AudioRecorder.tsx';
 
 export const familyIcons = { court: Crown, personal: UserRound, group: UsersRound, team: Handshake, mini_game: Gamepad2 };
-const cardArtwork = new Map([
-  ['chosen-one', chosenOneArtwork],
-  ['motivational-speaker', motivationalSpeakerArtwork],
-]);
+const familyArtwork = {
+  court: courtArtwork,
+  personal: personalArtwork,
+  group: groupArtwork,
+  team: teamArtwork,
+  mini_game: miniGameArtwork,
+} satisfies Record<Family, string>;
 
 function Timer({ deadline }: { deadline: number }) {
   const getSeconds = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -42,7 +47,6 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
   const { template, stageIndex, runtime } = card;
   const presentation = presentCard(card);
   const Icon = familyIcons[template.family];
-  const artwork = cardArtwork.get(template.slug) ?? paintedWaterfrontArtwork;
   const showPass = template.interactionType !== 'simple' && !['resolved', 'canceled'].includes(card.status);
   const hasReturn = template.interactionType === 'escalation' && (runtime.level ?? 1) < template.config.levels.length;
   const hasRedirect = template.interactionType === 'nomination_reveal' && template.config.redirect && stageIndex === 1 && !runtime.redirected;
@@ -59,7 +63,7 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
         <div className="card-inner">
           {presentation.hint && <button className="card-hit" aria-label={presentation.hint}
             aria-describedby={`${id}-title ${id}-text`} disabled={busy} onClick={press} />}
-          <img className="card-artwork" src={artwork} alt="" aria-hidden="true" draggable={false} />
+          <img className="card-artwork" src={familyArtwork[template.family]} alt="" aria-hidden="true" draggable={false} />
           <div className="card-emblem" aria-hidden="true">
             <span className="emblem-rays left"><i /><i /><i /></span>
             {template.family === 'personal'
@@ -68,7 +72,7 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
             <span className="emblem-rays right"><i /><i /><i /></span>
           </div>
           <span className="family-label">{familyName(template.family)}</span>
-          <div className="card-copy" key={`${card.instanceId}:${stageIndex}`} aria-live="polite">
+          <div className="card-copy" aria-live="polite">
             <h1 id={`${id}-title`}>{presentation.title}</h1>
             <span className="card-divider" aria-hidden="true" />
             <p id={`${id}-text`}>{presentation.text}</p>
