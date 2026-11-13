@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Crown, Gamepad2, Handshake, UserRound, UsersRound } from 'lucide-react';
 import chosenOneArtwork from '../assets/cards/chosen-one.webp';
 import motivationalSpeakerArtwork from '../assets/cards/motivational-speaker.webp';
+import paintedWaterfrontArtwork from '../assets/cards/painted-waterfront.webp';
 import { presentCard } from '../game/cardPresentation.ts';
 import { familyName } from '../game/types.ts';
 import type { ActiveCard, Choice, CupCourtSession } from '../game/types.ts';
@@ -41,7 +42,7 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
   const { template, stageIndex, runtime } = card;
   const presentation = presentCard(card);
   const Icon = familyIcons[template.family];
-  const artwork = cardArtwork.get(template.slug);
+  const artwork = cardArtwork.get(template.slug) ?? paintedWaterfrontArtwork;
   const showPass = template.interactionType !== 'simple' && !['resolved', 'canceled'].includes(card.status);
   const hasReturn = template.interactionType === 'escalation' && (runtime.level ?? 1) < template.config.levels.length;
   const hasRedirect = template.interactionType === 'nomination_reveal' && template.config.redirect && stageIndex === 1 && !runtime.redirected;
@@ -53,16 +54,17 @@ export function CardView({ card, session, busy, onAction, onChoose, onRecord, on
     onAction('tap');
   }
   return (
-    <article className={`playing-card${presentation.reveal ? ' is-reveal' : ''}${artwork ? ' has-artwork' : ''}`} aria-labelledby={`${id}-title`}>
+    <article className={`playing-card${presentation.reveal ? ' is-reveal' : ''}`} aria-labelledby={`${id}-title`}>
       <div className="card-scroll" ref={scroller}>
         <div className="card-inner">
           {presentation.hint && <button className="card-hit" aria-label={presentation.hint}
             aria-describedby={`${id}-title ${id}-text`} disabled={busy} onClick={press} />}
-          {artwork ? <img className="card-artwork" src={artwork} alt="" aria-hidden="true" draggable={false} />
-            : <Icon className="card-watermark" aria-hidden="true" strokeWidth={1.25} />}
+          <img className="card-artwork" src={artwork} alt="" aria-hidden="true" draggable={false} />
           <div className="card-emblem" aria-hidden="true">
             <span className="emblem-rays left"><i /><i /><i /></span>
-            <Icon className="emblem-icon" strokeWidth={2.15} fill={template.family === 'personal' ? 'currentColor' : 'none'} />
+            {template.family === 'personal'
+              ? <span className="emblem-icon personal-emblem" />
+              : <Icon className="emblem-icon" strokeWidth={2.15} />}
             <span className="emblem-rays right"><i /><i /><i /></span>
           </div>
           <span className="family-label">{familyName(template.family)}</span>
