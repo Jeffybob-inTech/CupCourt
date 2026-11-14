@@ -1,16 +1,21 @@
 import { z } from 'zod';
 import { submissionSchema } from './card-schema.ts';
 import type { GuestDraft } from './card-schema.ts';
+import { playerNameSchema } from './room-schema.ts';
 
 const code = z.string().regex(/^[a-f0-9]{20}$/);
 const credential = /^[a-f0-9]{64}$/;
 const requestSchema = z.discriminatedUnion('operation', [
-  z.strictObject({ operation: z.literal('create') }),
+  z.strictObject({ operation: z.literal('create'), joinRequired: z.boolean().optional() }),
   z.strictObject({ operation: z.literal('status'), code }),
   z.strictObject({ operation: z.literal('submit'), code, draft: submissionSchema, trap: z.literal(''), requestId: z.uuid() }),
   z.strictObject({ operation: z.literal('list'), code }),
   z.strictObject({ operation: z.literal('review'), code, id: z.uuid(), status: z.enum(['approved', 'rejected']) }),
   z.strictObject({ operation: z.literal('close'), code }),
+  z.strictObject({ operation: z.literal('join'), code, name: playerNameSchema }),
+  z.strictObject({ operation: z.literal('player_state'), code }),
+  z.strictObject({ operation: z.literal('leave'), code }),
+  z.strictObject({ operation: z.literal('room_state'), code }),
 ]);
 type Operation = z.infer<typeof requestSchema>['operation'];
 export interface GuestRpcInput {
@@ -22,6 +27,9 @@ export interface GuestRpcInput {
   p_status?: string;
   p_draft?: GuestDraft;
   p_request_id?: string;
+  p_player_hash?: string;
+  p_name?: string;
+  p_join_required?: boolean;
 }
 export interface GuestRpcResult {
   status: number;
@@ -67,8 +75,7 @@ export function makeGuestEndpoint({ rpc, pepper, origins }: Dependencies) {
     const origin = request.headers.get('origin');
     const allowedOrigin = !origin || !origins.length || origins.includes(origin);
     const headers: Record<string, string> = {
-      'Access-Control-Allow-Headers':
-        'content-type, apikey, authorization, x-client-info, x-host-token, x-player-token',
+      'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info, x-host-token, x-player-token',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
@@ -83,11 +90,18 @@ export function makeGuestEndpoint({ rpc, pepper, origins }: Dependencies) {
       return respond(415, { error: 'Send a JSON request.' });
     }
     const data = requestSchema.safeParse(await readBody(request).catch(() => null));
-    if (!data.success) return respond(400, { error: 'Check the room code and card fields. Recording cards cannot be submitted here.' });
+    if (!data.success) return respond(400, { error: 'Invalid room request. Check the operation, room code, and card fields.' });
     const input = data.data;
     const token = request.headers.get('x-host-token');
-    if ((input.operation === 'list' || input.operation === 'review' || input.operation === 'close')
-      && (!token || !credential.test(token))) return respond(403, { error: 'A valid host credential is required.' });
+    const playerToken = request.headers.get('x-player-token');
+    const requiresHost = ['list', 'review', 'close', 'room_state'].includes(input.operation);
+    const requiresPlayer = ['join', 'player_state', 'leave'].includes(input.operation);
+    if (requiresHost && (!token || !credential.test(token))) {
+      return respond(403, { error: 'A valid host credential is required.' });
+    }
+    if ((requiresPlayer && !playerToken) || (playerToken && !credential.test(playerToken))) {
+      return respond(403, { error: 'A valid player credential is required.' });
+    }
 
     // The room and global database budgets also apply when an ingress does not
     // provide a stable client address.
@@ -100,15 +114,20 @@ export function makeGuestEndpoint({ rpc, pepper, origins }: Dependencies) {
     try {
       if (input.operation === 'create') {
         const hostToken = randomHex(32);
-        const result = await rpc({ ...args, p_code: randomHex(10), p_host_hash: await hash(hostToken) });
+        const result = await rpc({
+          ...args, p_code: randomHex(10), p_host_hash: await hash(hostToken),
+          p_join_required: input.joinRequired ?? false,
+        });
         const body = result.body as { code: string; expiresAt: string };
         return result.status === 201
           ? respond(201, { code: body.code, expiresAt: body.expiresAt, token: hostToken })
           : respond(result.status, result.body);
       }
-      if (token && (input.operation === 'list' || input.operation === 'review' || input.operation === 'close')) {
+      if (token && requiresHost) {
         args.p_host_hash = await hash(token);
       }
+      if (playerToken) args.p_player_hash = await hash(playerToken);
+      if (input.operation === 'join' && input.name) args.p_name = input.name;
       if (input.operation === 'submit') {
         args.p_draft = input.draft;
         args.p_request_id = input.requestId;
