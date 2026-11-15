@@ -452,13 +452,12 @@ h1, h2, h3, p { margin: 0; }
   padding: clamp(10px, 1.8dvh, 17px) clamp(9px, 1.6dvh, 14px);
   border: 2px solid color-mix(in srgb, var(--cover-accent) 72%, #57406e);
   border-radius: clamp(16px, 3dvh, 23px);
-  background: linear-gradient(165deg, #332344b0, #1f1739df 78%), var(--stock) center / 100% 100%;
+  background: linear-gradient(165deg, #332344f7, #1f1739fa 78%), var(--stock) center / 100% 100%;
   color: #f8e8f2;
   box-shadow: 3px 7px 0 #100c1f88, 0 12px 24px #0e0a1d44;
   text-align: center;
   backface-visibility: hidden;
   transform-origin: center 85%;
-  animation: cover-shuffle 12s ease-in-out infinite both;
   pointer-events: none;
 }
 .cover-card::before {
@@ -478,20 +477,122 @@ h1, h2, h3, p { margin: 0; }
 .cover-card-description { display: -webkit-box; overflow: hidden; color: #ecd6e9; font-size: clamp(.62rem, 1.23dvh, .77rem); font-weight: 550; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .cover-card-bottom { color: #eacbe1ad; font-size: clamp(.43rem, .85dvh, .57rem); font-weight: 760; letter-spacing: .07em; white-space: nowrap; }
 .cover-card-bottom > span { color: var(--cover-accent); font-size: .7rem; }
-.cover-settings { --cover-accent: #f0a4ce; animation-delay: 0s; }
+.cover-settings { --cover-accent: #f0a4ce; }
 .cover-settings-copy { gap: 9px; }
 .cover-settings-icon { color: #f0a4ce; }
 .cover-settings .cover-card-title { font-size: clamp(1.21rem, 2.9dvh, 1.86rem); line-height: 1.04; -webkit-line-clamp: 4; }
 .cover-preview { --cover-accent: var(--family); }
-.cover-preview-1 { animation-delay: -4s; }
-.cover-preview-2 { animation-delay: -8s; }
 .cover-placeholder { --cover-accent: var(--lilac); }
+/* Three distinct lanes with lifted, alternating overhand crosses.
+   1. Front card slides right; left crosses over it.
+   2. Right comes over; then left / right continue alternating.
+   The previous front is nudged toward the incoming side while each new card arcs above it.
+   Six strokes bring all three cards back to their starting positions without a snap. */
+.cover-card { animation-duration: 13.2s; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+.cover-settings { animation-name: cover-braid-settings; }
+.cover-preview-1 { animation-name: cover-braid-preview-one; }
+.cover-preview-2 { animation-name: cover-braid-preview-two; }
 .cover-art:is(:hover, :focus-visible) .cover-card { animation-play-state: paused; }
-@keyframes cover-shuffle {
-  0%, 25% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-3%) rotate(-4deg) scale(1); }
-  33.333%, 58.333% { z-index: 1; opacity: .93; filter: brightness(.83); transform: translate(36%, 3%) rotate(12deg) scale(.96); }
-  66.667%, 91.667% { z-index: 2; opacity: .95; filter: brightness(.91); transform: translate(-36%, 3%) rotate(-12deg) scale(.96); }
-  100% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-3%) rotate(-4deg) scale(1); }
+@keyframes cover-braid-settings {
+  0% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  2.1% { transform: translate(39%, -4%) rotate(14deg) scale(0.99); opacity: 0.95; filter: brightness(0.94); z-index: 3; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  6.2% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  11.3% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  15.7% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  16.6667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  18.7667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  22.8667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  27.9667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  32.3667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  33.3333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  35.4333% { transform: translate(-37%, -13%) rotate(-18deg) scale(1.025); opacity: 1; filter: brightness(1.06); z-index: 6; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  39.5333% { transform: translate(-5%, -17%) rotate(-4deg) scale(1.06); opacity: 1; filter: brightness(1.11); z-index: 6; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  44.6333% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  49.0333% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  50% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  52.1% { transform: translate(13%, 0%) rotate(6deg) scale(0.99); opacity: 0.95; filter: brightness(0.94); z-index: 3; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  56.2% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  61.3% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  65.7% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  66.6667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  68.7667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  72.8667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  77.9667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  82.3667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  83.3333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  85.4333% { transform: translate(37%, -13%) rotate(18deg) scale(1.025); opacity: 1; filter: brightness(1.06); z-index: 6; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  89.5333% { transform: translate(5%, -17%) rotate(4deg) scale(1.06); opacity: 1; filter: brightness(1.11); z-index: 6; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  94.6333% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  99.0333% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  100% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; }
+}
+
+@keyframes cover-braid-preview-one {
+  0% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  2.1% { transform: translate(-37%, -13%) rotate(-18deg) scale(1.025); opacity: 1; filter: brightness(1.06); z-index: 6; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  6.2% { transform: translate(-5%, -17%) rotate(-4deg) scale(1.06); opacity: 1; filter: brightness(1.11); z-index: 6; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  11.3% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  15.7% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  16.6667% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  18.7667% { transform: translate(13%, 0%) rotate(6deg) scale(0.99); opacity: 0.95; filter: brightness(0.94); z-index: 3; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  22.8667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  27.9667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  32.3667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  33.3333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  35.4333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  39.5333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  44.6333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  49.0333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  50% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  52.1% { transform: translate(37%, -13%) rotate(18deg) scale(1.025); opacity: 1; filter: brightness(1.06); z-index: 6; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  56.2% { transform: translate(5%, -17%) rotate(4deg) scale(1.06); opacity: 1; filter: brightness(1.11); z-index: 6; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  61.3% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  65.7% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  66.6667% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  68.7667% { transform: translate(-13%, 0%) rotate(-6deg) scale(0.99); opacity: 0.95; filter: brightness(0.94); z-index: 3; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  72.8667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  77.9667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  82.3667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  83.3333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  85.4333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  89.5333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  94.6333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  99.0333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  100% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; }
+}
+
+@keyframes cover-braid-preview-two {
+  0% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  2.1% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  6.2% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  11.3% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  15.7% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  16.6667% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  18.7667% { transform: translate(37%, -13%) rotate(18deg) scale(1.025); opacity: 1; filter: brightness(1.06); z-index: 6; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  22.8667% { transform: translate(5%, -17%) rotate(4deg) scale(1.06); opacity: 1; filter: brightness(1.11); z-index: 6; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  27.9667% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  32.3667% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  33.3333% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  35.4333% { transform: translate(-13%, 0%) rotate(-6deg) scale(0.99); opacity: 0.95; filter: brightness(0.94); z-index: 3; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  39.5333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  44.6333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  49.0333% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  50% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  52.1% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  56.2% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  61.3% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  65.7% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: linear; }
+  66.6667% { transform: translate(-25%, 3.5%) rotate(-12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 2; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  68.7667% { transform: translate(-37%, -13%) rotate(-18deg) scale(1.025); opacity: 1; filter: brightness(1.06); z-index: 6; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  72.8667% { transform: translate(-5%, -17%) rotate(-4deg) scale(1.06); opacity: 1; filter: brightness(1.11); z-index: 6; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  77.9667% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  82.3667% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: linear; }
+  83.3333% { transform: translate(0%, -4%) rotate(-3deg) scale(1); opacity: 1; filter: brightness(1); z-index: 4; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  85.4333% { transform: translate(13%, 0%) rotate(6deg) scale(0.99); opacity: 0.95; filter: brightness(0.94); z-index: 3; animation-timing-function: cubic-bezier(.16, .82, .25, 1); }
+  89.5333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  94.6333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  99.0333% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; animation-timing-function: linear; }
+  100% { transform: translate(25%, 3.5%) rotate(12deg) scale(0.965); opacity: 0.94; filter: brightness(0.87); z-index: 1; }
 }
 @media (max-height: 650px) {
   .cover-card-center { gap: 5px; }
@@ -499,9 +600,9 @@ h1, h2, h3, p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cover-card { animation: none !important; }
-  .cover-settings { z-index: 3; transform: translateY(-3%) rotate(-4deg); }
-  .cover-preview-1 { z-index: 2; transform: translate(-36%, 3%) rotate(-12deg) scale(.96); }
-  .cover-preview-2 { z-index: 1; transform: translate(36%, 3%) rotate(12deg) scale(.96); }
+  .cover-settings { z-index: 4; transform: translate(0%, -4%) rotate(-3deg) scale(1); }
+  .cover-preview-1 { z-index: 2; transform: translate(-25%, 3.5%) rotate(-12deg) scale(.965); }
+  .cover-preview-2 { z-index: 1; transform: translate(25%, 3.5%) rotate(12deg) scale(.965); }
 }
 .opening-title h1 {
   color: var(--paper);
