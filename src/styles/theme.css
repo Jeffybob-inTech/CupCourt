@@ -488,10 +488,10 @@ h1, h2, h3, p { margin: 0; }
 .cover-placeholder { --cover-accent: var(--lilac); }
 .cover-art:is(:hover, :focus-visible) .cover-card { animation-play-state: paused; }
 @keyframes cover-shuffle {
-  0%, 25% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-4%) rotate(-6deg) scale(1); }
-  33.333%, 58.333% { z-index: 1; opacity: .93; filter: brightness(.83); transform: translate(56%, 7%) rotate(19deg) scale(.94); }
-  66.667%, 91.667% { z-index: 2; opacity: .95; filter: brightness(.91); transform: translate(-56%, 6%) rotate(-20deg) scale(.95); }
-  100% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-4%) rotate(-6deg) scale(1); }
+  0%, 25% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-3%) rotate(-4deg) scale(1); }
+  33.333%, 58.333% { z-index: 1; opacity: .93; filter: brightness(.83); transform: translate(36%, 3%) rotate(12deg) scale(.96); }
+  66.667%, 91.667% { z-index: 2; opacity: .95; filter: brightness(.91); transform: translate(-36%, 3%) rotate(-12deg) scale(.96); }
+  100% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-3%) rotate(-4deg) scale(1); }
 }
 @media (max-height: 650px) {
   .cover-card-center { gap: 5px; }
@@ -499,9 +499,9 @@ h1, h2, h3, p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cover-card { animation: none !important; }
-  .cover-settings { z-index: 3; transform: translateY(-4%) rotate(-6deg); }
-  .cover-preview-1 { z-index: 2; transform: translate(-56%, 6%) rotate(-20deg) scale(.95); }
-  .cover-preview-2 { z-index: 1; transform: translate(56%, 7%) rotate(19deg) scale(.94); }
+  .cover-settings { z-index: 3; transform: translateY(-3%) rotate(-4deg); }
+  .cover-preview-1 { z-index: 2; transform: translate(-36%, 3%) rotate(-12deg) scale(.96); }
+  .cover-preview-2 { z-index: 1; transform: translate(36%, 3%) rotate(12deg) scale(.96); }
 }
 .opening-title h1 {
   color: var(--paper);

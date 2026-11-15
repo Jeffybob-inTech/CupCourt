@@ -78,20 +78,20 @@ function coverCards(packs: Pack[], settings: GameSettings, localCards: CardDefin
   return [first, second].filter((card): card is CardDefinition => Boolean(card));
 }
 
-function Cover({ packs, settings, localCards, onOpenSettings }: {
+function Cover({ packs, settings, localCards, onOpenMenu }: {
   packs: Pack[];
   settings: GameSettings;
   localCards: CardDefinition[];
-  onOpenSettings: () => void;
+  onOpenMenu: () => void;
 }) {
   const previews = coverCards(packs, settings, localCards);
-  return <button className="cover-art" type="button" onClick={onOpenSettings} aria-label="Open challenge settings">
+  return <button className="cover-art" type="button" onClick={onOpenMenu} aria-label="Open game menu">
     <span className="cover-orbit" aria-hidden="true" />
     <span className="cover-card cover-settings">
-      <span className="cover-card-top"><Settings2 size={16} strokeWidth={1.7} /><span>YOUR DECK</span></span>
+      <span className="cover-card-top"><Menu size={16} strokeWidth={1.7} /><span>GAME MENU</span></span>
       <span className="cover-card-center cover-settings-copy">
-        <Settings2 className="cover-settings-icon" size={27} strokeWidth={1.35} aria-hidden="true" />
-        <span className="cover-card-title">Tap the card to open settings</span>
+        <Menu className="cover-settings-icon" size={27} strokeWidth={1.35} aria-hidden="true" />
+        <span className="cover-card-title">Tap to open game menu</span>
       </span>
       <span className="cover-card-bottom">CUP COURT <span>✦</span> UNFILTERED</span>
     </span>
@@ -194,14 +194,14 @@ function GameApp() {
   let contents: ReactNode;
   if (panel === 'menu') contents = <div className="menu-list">
     <MenuRow icon={<Plus size={20} />} onClick={() => open('create', 'menu')}>Create a Card</MenuRow>
-    <MenuRow icon={<UsersRound size={20} />} onClick={() => open('guests', 'menu')}>Invite Players</MenuRow>
+    {active && <MenuRow icon={<UsersRound size={20} />} onClick={() => open('guests', 'menu')}>Invite Players</MenuRow>}
     <MenuRow icon={<Layers3 size={20} />} onClick={() => open('packs', 'menu')}>Change Pack</MenuRow>
     <MenuRow icon={<Settings2 size={20} />} onClick={() => open('settings', 'menu')}>Challenge Settings</MenuRow>
-    <MenuRow icon={<Zap size={20} />} onClick={() => open('rules', 'menu')}>Active Challenges{active?.activeEffects.length ? ` · ${active.activeEffects.length}` : ''}</MenuRow>
-    <MenuRow icon={<History size={20} />} onClick={() => open('history', 'menu')}>Card History</MenuRow>
+    {active && <MenuRow icon={<Zap size={20} />} onClick={() => open('rules', 'menu')}>Active Challenges{active.activeEffects.length ? ` · ${active.activeEffects.length}` : ''}</MenuRow>}
+    {active && <MenuRow icon={<History size={20} />} onClick={() => open('history', 'menu')}>Card History</MenuRow>}
     <MenuRow icon={<CircleHelp size={20} />} onClick={() => open('help', 'menu')}>How to Play</MenuRow>
-    <MenuRow icon={<BookOpen size={20} />} onClick={() => open('session', 'menu')}>Session</MenuRow>
-    <MenuRow icon={<RotateCcw size={20} />} onClick={() => open('restart', 'menu')}>Restart Game</MenuRow>
+    {active && <MenuRow icon={<BookOpen size={20} />} onClick={() => open('session', 'menu')}>Session</MenuRow>}
+    {active && <MenuRow icon={<RotateCcw size={20} />} onClick={() => open('restart', 'menu')}>Restart Game</MenuRow>}
   </div>;
   if (panel === 'customize') contents = <div className="form-stack">
     {packOptions}
@@ -320,7 +320,7 @@ function GameApp() {
         <div className="opening-texture" aria-hidden="true" />
         <div className="opening-content">
           <div className="wordmark"><span />UNFILTERED<span /></div>
-          <Cover packs={game.packs} settings={settings} localCards={game.localCards} onOpenSettings={() => open('settings')} />
+          <Cover packs={game.packs} settings={settings} localCards={game.localCards} onOpenMenu={() => open('menu')} />
           <div className="opening-title">
             <h1>Cup <em>Court</em></h1>
             <p>Draw. Dare. Repeat.</p>
