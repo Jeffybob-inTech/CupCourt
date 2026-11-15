@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ArrowRight, BookOpen, ChevronDown, ChevronRight, CircleHelp, Crown,
-  History, Layers3, Menu, Plus, RotateCcw, Settings2, Sparkles, Undo2, UsersRound, Zap,
+  History, Layers3, Menu, Plus, RotateCcw, Settings2, Undo2, UsersRound, Zap,
 } from 'lucide-react';
 import { CardView, familyIcons } from '../components/CardView.tsx';
 import { CardStack } from '../components/CardStack.tsx';
@@ -11,7 +11,7 @@ import { HostRoom } from '../components/HostRoom.tsx';
 import { PlayerRoom } from '../components/PlayerRoom.tsx';
 import { Overlay } from '../components/Overlay.tsx';
 import { families, familyName, intensities } from '../game/types.ts';
-import type { ActiveEffect, CupCourtSession, GameSettings } from '../game/types.ts';
+import type { ActiveEffect, CardDefinition, CupCourtSession, GameSettings, Pack } from '../game/types.ts';
 import { closeRetiredRooms, markGuestRoomRetired } from '../lib/roomStorage.ts';
 import { closeGuestRoom } from '../lib/supabase.ts';
 import { useGame } from './useGame.ts';
@@ -48,18 +48,73 @@ function MenuRow({ icon, children, onClick }: { icon: ReactNode; children: React
   return <button className="menu-row" onClick={onClick}>{icon}<span>{children}</span><ChevronRight size={17} className="menu-chevron" /></button>;
 }
 
-function Cover() {
-  return <div className="cover-art" aria-hidden="true">
-    <div className="cover-orbit" />
-    <div className="cover-card cover-left"><Zap size={30} strokeWidth={1.3} /></div>
-    <div className="cover-card cover-right"><Sparkles size={28} strokeWidth={1.3} /></div>
-    <div className="cover-card cover-main">
-      <Crown className="cover-watermark" strokeWidth={1} />
-      <span className="cover-index top"><Crown size={15} strokeWidth={1.8} /></span>
-      <div className="cover-symbol"><Crown size={67} strokeWidth={1.55} /></div>
-      <span className="cover-index bottom"><Crown size={15} strokeWidth={1.8} /></span>
-    </div>
-  </div>;
+// These are previews of cards available in the selected pack, not a separate demo deck.
+function coverCards(packs: Pack[], settings: GameSettings, localCards: CardDefinition[]): CardDefinition[] {
+  const pack = packs.find(item => item.id === settings.packId);
+  const cards = new Map((pack?.entries ?? []).map(entry => [entry.card.slug, entry.card]));
+  for (const card of localCards) cards.set(card.slug, card);
+
+  const intensityLevel = { chill: 0, party: 1, wild: 2 };
+  const eligible = [...cards.values()].filter(card =>
+    settings.families.includes(card.family)
+    && intensityLevel[card.intensity] <= intensityLevel[settings.intensity]
+    && (settings.audio || card.interactionType !== 'delayed_audio')
+    && (settings.physical || !card.physical)
+    && (settings.miniGames || (card.family !== 'mini_game' && card.interactionType !== 'duel'))
+    && !(card.interactionType === 'simple' && card.config.callbackFamily),
+  );
+
+  // Prefer two short, distinct examples when they exist in the current deck.
+  const favorites = ['wrong-answers-only', 'the-alibi', 'chosen-one', 'forbidden-word', 'motivational-speaker'];
+  eligible.sort((a, b) => {
+    const rank = (card: CardDefinition) => {
+      const index = favorites.indexOf(card.slug);
+      return index < 0 ? favorites.length : index;
+    };
+    return rank(a) - rank(b);
+  });
+  const first = eligible[0];
+  const second = eligible.find(card => card.family !== first?.family) ?? eligible[1];
+  return [first, second].filter((card): card is CardDefinition => Boolean(card));
+}
+
+function Cover({ packs, settings, localCards, onOpenSettings }: {
+  packs: Pack[];
+  settings: GameSettings;
+  localCards: CardDefinition[];
+  onOpenSettings: () => void;
+}) {
+  const previews = coverCards(packs, settings, localCards);
+  return <button className="cover-art" type="button" onClick={onOpenSettings} aria-label="Open challenge settings">
+    <span className="cover-orbit" aria-hidden="true" />
+    <span className="cover-card cover-settings">
+      <span className="cover-card-top"><Settings2 size={16} strokeWidth={1.7} /><span>YOUR DECK</span></span>
+      <span className="cover-card-center cover-settings-copy">
+        <Settings2 className="cover-settings-icon" size={27} strokeWidth={1.35} aria-hidden="true" />
+        <span className="cover-card-title">Tap the card to open settings</span>
+      </span>
+      <span className="cover-card-bottom">CUP COURT <span>✦</span> UNFILTERED</span>
+    </span>
+    {previews.map((card, index) => {
+      const Icon = familyIcons[card.family];
+      return <span key={card.slug} className={`cover-card cover-preview cover-preview-${index + 1} family-${card.family}`}>
+        <span className="cover-card-top"><Icon size={16} strokeWidth={1.7} /><span>{familyName(card.family)}</span></span>
+        <span className="cover-card-center">
+          <span className="cover-card-title">{card.title}</span>
+          <span className="cover-card-description">{card.description}</span>
+        </span>
+        <span className="cover-card-bottom">CUP COURT <span>✦</span> {settings.intensity.toUpperCase()}</span>
+      </span>;
+    })}
+    {Array.from({ length: 2 - previews.length }, (_, index) => (
+      <span key={`empty-${index}`} className={`cover-card cover-placeholder cover-preview-${previews.length + index + 1}`}>
+        <span className="cover-card-top"><Layers3 size={16} /><span>YOUR DECK</span></span>
+        <span className="cover-card-center"><span className="cover-card-title">Make it your own</span>
+          <span className="cover-card-description">Enable more cards in settings.</span></span>
+        <span className="cover-card-bottom">CUP COURT <span>✦</span> UNFILTERED</span>
+      </span>
+    ))}
+  </button>;
 }
 
 function GameApp() {
@@ -265,7 +320,7 @@ function GameApp() {
         <div className="opening-texture" aria-hidden="true" />
         <div className="opening-content">
           <div className="wordmark"><span />UNFILTERED<span /></div>
-          <Cover />
+          <Cover packs={game.packs} settings={settings} localCards={game.localCards} onOpenSettings={() => open('settings')} />
           <div className="opening-title">
             <h1>Cup <em>Court</em></h1>
             <p>Draw. Dare. Repeat.</p>

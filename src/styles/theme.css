@@ -415,7 +415,21 @@ h1, h2, h3, p { margin: 0; }
 .wordmark { display: flex; gap: 13px; align-items: center; color: #f5cce6; font-size: .76rem; font-weight: 790; letter-spacing: .31em; padding-left: .31em; }
 .wordmark > span { display: inline-block; width: 25px; height: 1px; background: linear-gradient(90deg, transparent, #e964b7); }
 .wordmark > span:last-child { transform: rotate(180deg); }
-.cover-art { position: relative; display: grid; place-items: center; width: min(100%, 390px); height: clamp(190px, 35dvh, 301px); margin-top: 17px; }
+.cover-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 390px);
+  height: clamp(190px, 35dvh, 301px);
+  margin-top: 17px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  isolation: isolate;
+}
 .cover-orbit {
   position: absolute;
   bottom: 8%;
@@ -425,46 +439,70 @@ h1, h2, h3, p { margin: 0; }
   transform: rotate(-10deg);
   border: 1px solid #986a9c4f;
   border-radius: 50%;
+  pointer-events: none;
 }
 .cover-card {
+  --cover-accent: var(--pink);
   position: absolute;
-  display: grid;
-  place-items: center;
-  height: clamp(124px, 26dvh, 225px);
-  aspect-ratio: .71;
-  border-radius: clamp(15px, 5dvh, 25px);
-  border: 1px solid currentColor;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(115px, 19.2dvh, 172px);
+  height: clamp(160px, 27dvh, 240px);
+  padding: clamp(10px, 1.8dvh, 17px) clamp(9px, 1.6dvh, 14px);
+  border: 2px solid color-mix(in srgb, var(--cover-accent) 72%, #57406e);
+  border-radius: clamp(16px, 3dvh, 23px);
+  background: linear-gradient(165deg, #332344b0, #1f1739df 78%), var(--stock) center / 100% 100%;
+  color: #f8e8f2;
+  box-shadow: 3px 7px 0 #100c1f88, 0 12px 24px #0e0a1d44;
+  text-align: center;
+  backface-visibility: hidden;
+  transform-origin: center 85%;
+  animation: cover-shuffle 12s ease-in-out infinite both;
+  pointer-events: none;
 }
-.cover-left {
-  color: #ad91c4;
-  transform: translate(-47%, 5%) rotate(-21deg);
-  background: #302348;
-  box-shadow: 1px 3px 0 #100c1f66;
+.cover-card::before {
+  position: absolute;
+  content: '';
+  inset: 6px;
+  border: 1px solid color-mix(in srgb, var(--cover-accent) 43%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
 }
-.cover-left svg { justify-self: start; margin-inline-start: 15px; }
-.cover-right {
-  color: #ce8a9b;
-  transform: translate(49%, 6%) rotate(21deg);
-  background: #43283e;
-  box-shadow: 1px 3px 0 #100c1f66;
+.cover-card-top,
+.cover-card-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+.cover-card-top { color: var(--cover-accent); font-size: clamp(.56rem, 1.15dvh, .67rem); font-weight: 790; letter-spacing: .08em; text-transform: uppercase; }
+.cover-card-top svg { flex-shrink: 0; }
+.cover-card-center { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.3dvh, 11px); width: 100%; min-height: 0; }
+.cover-card-title { display: -webkit-box; overflow: hidden; color: #ffeef6; font-family: 'Barlow Condensed', 'Inter Variable', sans-serif; font-size: clamp(1.12rem, 2.65dvh, 1.66rem); font-weight: 830; line-height: .99; letter-spacing: .004em; text-transform: uppercase; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.cover-card-description { display: -webkit-box; overflow: hidden; color: #ecd6e9; font-size: clamp(.62rem, 1.23dvh, .77rem); font-weight: 550; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.cover-card-bottom { color: #eacbe1ad; font-size: clamp(.43rem, .85dvh, .57rem); font-weight: 760; letter-spacing: .07em; white-space: nowrap; }
+.cover-card-bottom > span { color: var(--cover-accent); font-size: .7rem; }
+.cover-settings { --cover-accent: #f0a4ce; animation-delay: 0s; }
+.cover-settings-copy { gap: 9px; }
+.cover-settings-icon { color: #f0a4ce; }
+.cover-settings .cover-card-title { font-size: clamp(1.21rem, 2.9dvh, 1.86rem); line-height: 1.04; -webkit-line-clamp: 4; }
+.cover-preview { --cover-accent: var(--family); }
+.cover-preview-1 { animation-delay: -4s; }
+.cover-preview-2 { animation-delay: -8s; }
+.cover-placeholder { --cover-accent: var(--lilac); }
+.cover-art:is(:hover, :focus-visible) .cover-card { animation-play-state: paused; }
+@keyframes cover-shuffle {
+  0%, 25% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-4%) rotate(-6deg) scale(1); }
+  33.333%, 58.333% { z-index: 1; opacity: .93; filter: brightness(.83); transform: translate(56%, 7%) rotate(19deg) scale(.94); }
+  66.667%, 91.667% { z-index: 2; opacity: .95; filter: brightness(.91); transform: translate(-56%, 6%) rotate(-20deg) scale(.95); }
+  100% { z-index: 3; opacity: 1; filter: brightness(1); transform: translateY(-4%) rotate(-6deg) scale(1); }
 }
-.cover-right svg { justify-self: end; margin-inline-end: 14px; }
-.cover-main {
-  color: var(--pink);
-  border: 2px solid #b879a8;
-  overflow: hidden;
-  transform: translateY(-4%) rotate(-7deg);
-  background: var(--stock) center / 100% 100%;
-  box-shadow: 3px 6px 0 #100c1f88;
+@media (max-height: 650px) {
+  .cover-card-center { gap: 5px; }
+  .cover-card-description { -webkit-line-clamp: 2; }
 }
-.cover-main::before { position: absolute; content: ''; inset: 7px; border: 1px solid #f48bcc66; border-radius: inherit; }
-.cover-main::after { position: absolute; content: ''; width: 55%; aspect-ratio: 1; border: 1px solid #f48bcc66; transform: rotate(45deg); border-radius: 17px; }
-.cover-symbol { position: relative; z-index: 1; }
-.cover-symbol svg { width: clamp(44px, 10dvh, 75px); }
-.cover-watermark { position: absolute; width: 110%; height: auto; color: #eb5eaf; opacity: .07; transform: rotate(19deg) translateY(19%); }
-.cover-index { position: absolute; display: grid; place-items: center; color: #f8a3d6; }
-.cover-index.top { top: 13px; left: 13px; }
-.cover-index.bottom { bottom: 13px; right: 13px; transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .cover-card { animation: none !important; }
+  .cover-settings { z-index: 3; transform: translateY(-4%) rotate(-6deg); }
+  .cover-preview-1 { z-index: 2; transform: translate(-56%, 6%) rotate(-20deg) scale(.95); }
+  .cover-preview-2 { z-index: 1; transform: translate(56%, 7%) rotate(19deg) scale(.94); }
+}
 .opening-title h1 {
   color: var(--paper);
   font-family: 'Barlow Condensed', 'Inter Variable', sans-serif;
